@@ -6,7 +6,7 @@
 
 <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>BijakKids - Sains</title>
 
@@ -16,25 +16,25 @@
 
 body{
 
-  margin:0;padding:20px;
+ margin:0;padding:20px;
 
-  font-family:Arial,sans-serif;
+ font-family:Arial,sans-serif;
 
-  background:linear-gradient(135deg,#dff7ed,#dceeff);
+ background:linear-gradient(135deg,#dff7ed,#dceeff);
 
-  color:#18324b;
+ color:#18324b;
 
 }
 
 .container{
 
-  max-width:650px;margin:30px auto;
+ max-width:650px;margin:30px auto;
 
-  background:white;padding:25px;
+ background:white;padding:25px;
 
-  border-radius:22px;
+ border-radius:22px;
 
-  box-shadow:0 8px 25px #0002;
+ box-shadow:0 8px 25px #0002;
 
 }
 
@@ -42,31 +42,25 @@ h1{text-align:center;color:#087e65}
 
 .sub{text-align:center;color:#607080}
 
-.info{display:flex;justify-content:space-between;margin:20px 0;font-weight:bold}
+.info{display:flex;justify-content:space-between;font-weight:bold;margin:25px 0 15px}
 
 .progress{height:10px;background:#e5e7eb;border-radius:20px;overflow:hidden}
 
-.bar{height:100%;width:0;background:#10b981;transition:.3s}
+.bar{height:100%;width:0;background:#10b981}
 
 .question{font-size:21px;font-weight:bold;margin:25px 0}
 
-button{
-
-  border:0;border-radius:12px;padding:14px;
-
-  font-size:16px;cursor:pointer;
-
-}
-
 .option{
 
-  display:block;width:100%;text-align:left;
+ display:block;width:100%;padding:15px;
 
-  margin:10px 0;background:#edf4fa;color:#18324b;
+ margin:10px 0;border:0;border-radius:12px;
+
+ background:#edf4fa;text-align:left;
+
+ font-size:16px;cursor:pointer;color:#18324b;
 
 }
-
-.option:hover{background:#d5eaff}
 
 .option:disabled{cursor:default;opacity:1}
 
@@ -74,15 +68,21 @@ button{
 
 .wrong{background:#fecaca!important}
 
-#next,#restart{
+.action{
 
-  background:#087e65;color:white;width:100%;margin-top:15px
+ width:100%;padding:15px;margin-top:15px;
+
+ background:#087e65;color:white;border:0;
+
+ border-radius:12px;font-size:17px;cursor:pointer;
 
 }
 
-#result{text-align:center;font-size:20px}
+#feedback{font-weight:bold}
 
-.small{text-align:center;font-size:13px;color:#718096;margin-top:20px}
+#result{text-align:center}
+
+.small{text-align:center;color:#718096;margin-top:25px}
 
 </style>
 
@@ -92,35 +92,39 @@ button{
 
 <div class="container">
 
-  <h1>🔬 BijakKids Sains</h1>
+<h1>🔬 BijakKids Sains</h1>
 
-  <p class="sub">Cabaran Sains Tahun 4 hingga 6</p>
+<p class="sub">Cabaran Sains Tahun 4 hingga 6</p>
 
-  <div class="info">
+<div class="info">
 
-    <span id="number">Soalan 1/10</span>
+<span id="number">Soalan 1/10</span>
 
-    <span id="score">Markah: 0</span>
+<span id="score">Markah: 0</span>
 
-  </div>
+</div>
 
-  <div class="progress"><div class="bar" id="bar"></div></div>
+<div class="progress">
 
-  <div id="game">
+<div class="bar" id="bar"></div>
 
-    <div class="question" id="question"></div>
+</div>
 
-    <div id="options"></div>
+<div id="game">
 
-    <p id="feedback"></p>
+<div class="question" id="question"></div>
 
-    <button id="next" onclick="nextQuestion()" hidden>Soalan seterusnya ➜</button>
+<div id="options"></div>
 
-  </div>
+<p id="feedback"></p>
 
-  <div id="result" hidden></div>
+<button class="action" id="next" hidden onclick="nextQuestion()">Soalan seterusnya ➜</button>
 
-  <p class="small">BijakKids • Belajar sambil bermain!</p>
+</div>
+
+<div id="result" hidden></div>
+
+<p class="small">BijakKids • Belajar sambil bermain!</p>
 
 </div>
 
@@ -128,61 +132,71 @@ button{
 
 const questions = [
 
- {q:"Apakah sumber tenaga utama bagi Bumi?",a:["Bulan","Matahari","Bintang","Angin"],c:1},
+{q:"Apakah sumber tenaga utama bagi Bumi?",a:["Bulan","Matahari","Bintang","Angin"],c:1},
 
- {q:"Organ manakah digunakan manusia untuk bernafas?",a:["Jantung","Perut","Peparu","Ginjal"],c:2},
+{q:"Organ manakah digunakan manusia untuk bernafas?",a:["Jantung","Perut","Peparu","Ginjal"],c:2},
 
- {q:"Apakah yang diperlukan tumbuhan untuk membuat makanan?",a:["Cahaya matahari","Plastik","Pasir sahaja","Minyak"],c:0},
+{q:"Apakah yang diperlukan tumbuhan untuk membuat makanan?",a:["Cahaya matahari","Plastik","Pasir sahaja","Minyak"],c:0},
 
- {q:"Air berubah menjadi wap melalui proses apa?",a:["Pembekuan","Peleburan","Penyejatan","Pemeluwapan"],c:2},
+{q:"Air berubah menjadi wap melalui proses apa?",a:["Pembekuan","Peleburan","Penyejatan","Pemeluwapan"],c:2},
 
- {q:"Antara berikut, yang manakah haiwan mamalia?",a:["Ikan","Katak","Kucing","Buaya"],c:2},
+{q:"Antara berikut, yang manakah haiwan mamalia?",a:["Ikan","Katak","Kucing","Buaya"],c:2},
 
- {q:"Apakah planet yang dikenali sebagai Planet Merah?",a:["Bumi","Marikh","Zuhal","Utarid"],c:1},
+{q:"Apakah planet yang dikenali sebagai Planet Merah?",a:["Bumi","Marikh","Zuhal","Utarid"],c:1},
 
- {q:"Apakah fungsi akar pada tumbuhan?",a:["Menyerap air","Menghasilkan bunyi","Terbang","Melihat cahaya"],c:0},
+{q:"Apakah fungsi akar pada tumbuhan?",a:["Menyerap air","Menghasilkan bunyi","Terbang","Melihat cahaya"],c:0},
 
- {q:"Bahan manakah boleh ditarik oleh magnet?",a:["Kayu","Kertas","Besi","Getah"],c:2},
+{q:"Bahan manakah boleh ditarik oleh magnet?",a:["Kayu","Kertas","Besi","Getah"],c:2},
 
- {q:"Apakah organ yang mengepam darah ke seluruh badan?",a:["Peparu","Jantung","Otak","Perut"],c:1},
+{q:"Apakah organ yang mengepam darah ke seluruh badan?",a:["Peparu","Jantung","Otak","Perut"],c:1},
 
- {q:"Antara berikut, yang manakah sumber tenaga boleh diperbaharui?",a:["Arang batu","Petroleum","Gas asli","Tenaga solar"],c:3}
+{q:"Antara berikut, yang manakah sumber tenaga boleh diperbaharui?",a:["Arang batu","Petroleum","Gas asli","Tenaga solar"],c:3}
 
 ];
 
-let current=0, score=0, answered=false;
+let current = 0;
+
+let score = 0;
+
+let answered = false;
 
 function showQuestion(){
 
- const q=questions[current];
+ const q = questions[current];
 
- answered=false;
+ answered = false;
 
- document.getElementById("number").textContent = "Soalan " + (current + 1) + "/" + questions.length;
+ document.getElementById("number").textContent =
 
- document.getElementById("score").textContent="Markah: "+score;
+ "Soalan " + (current + 1) + "/10";
 
- document.getElementById("bar").style.width=(current/questions.length*100)+"%";
+ document.getElementById("score").textContent =
 
- document.getElementById("question").textContent=q.q;
+ "Markah: " + score;
 
- document.getElementById("feedback").textContent="";
+ document.getElementById("bar").style.width =
 
- document.getElementById("next").hidden=true;
+ (current / questions.length * 100) + "%";
 
- const options=document.getElementById("options");
+ document.getElementById("question").textContent = q.q;
 
- options.innerHTML="";
+ document.getElementById("feedback").textContent = "";
 
- q.a.forEach((answer,i)=>{
+ document.getElementById("next").hidden = true;
 
-  const btn=document.createElement("button");
+ const options = document.getElementById("options");
 
-  btn.className="option";
+ options.innerHTML = "";
 
-  btn.textContent=String.fromCharCode(65+i)+". "+answer;
+ q.a.forEach(function(answer,i){
 
-  btn.onclick=()=>checkAnswer(i,btn);
+  const btn = document.createElement("button");
+
+  btn.className = "option";
+
+  btn.textContent = String.fromCharCode(65+i) + ". " + answer;
+
+  btn.onclick = function(){checkAnswer(i,btn);};
 
   options.appendChild(btn);
 
@@ -192,43 +206,53 @@ function showQuestion(){
 
 function checkAnswer(choice,button){
 
- if(answered)return;
+ if(answered) return;
 
- answered=true;
+ answered = true;
 
- const q=questions[current];
+ const q = questions[current];
 
- const buttons=document.querySelectorAll(".option");
+ const buttons = document.querySelectorAll(".option");
 
- buttons.forEach((b,i)=>{
+ buttons.forEach(function(btn,i){
 
-  b.disabled=true;
+  btn.disabled = true;
 
-  if(i===q.c)b.classList.add("correct");
+  if(i === q.c) btn.classList.add("correct");
 
  });
 
- if(choice===q.c){
+ if(choice === q.c){
 
   score++;
 
-  document.getElementById("feedback").textContent="✅ Betul! Bagus!";
+  document.getElementById("feedback").textContent = "✅ Betul! Bagus!";
 
  }else{
 
   button.classList.add("wrong");
 
-  document.getElementById("feedback").textContent="❌ Belum tepat. Cuba lagi pada permainan seterusnya!";
+  document.getElementById("feedback").textContent =
+
+  "❌ Belum tepat. Jawapan yang betul ditunjukkan dengan warna hijau.";
 
  }
 
- document.getElementById("score").textContent="Markah: "+score;
+ document.getElementById("score").textContent = "Markah: " + score;
 
- document.getElementById("next").hidden=false;
+ const next = document.getElementById("next");
 
- document.getElementById("next").textContent=
+ next.hidden = false;
 
-  current===questions.length-1?"Lihat keputusan":"Soalan seterusnya ➜";
+ if(current === questions.length - 1){
+
+  next.textContent = "Lihat keputusan 🏆";
+
+ }else{
+
+  next.textContent = "Soalan seterusnya ➜";
+
+ }
 
 }
 
@@ -236,37 +260,51 @@ function nextQuestion(){
 
  current++;
 
- if(current<questions.length){showQuestion();return;}
+ if(current < questions.length){
 
- document.getElementById("game").hidden=true;
+  showQuestion();
 
- document.getElementById("bar").style.width="100%";
+  return;
 
- const result=document.getElementById("result");
+ }
 
- result.hidden=false;
+ document.getElementById("game").hidden = true;
 
- result.innerHTML=`
+ document.getElementById("bar").style.width = "100%";
 
-  <h2>🏆 Tahniah!</h2>
+ const result = document.getElementById("result");
 
-  <p>Permainan telah tamat.</p>
+ result.hidden = false;
 
-  <h1>${score} / ${questions.length}</h1>
+ let message = "Teruskan usaha! Cuba lagi.";
 
-  <p>${score>=8?"Hebat! Pengetahuan Sains kamu sangat baik!":score>=5?"Bagus! Teruskan belajar!":"Jangan putus asa. Cuba lagi!"}</p>
+ if(score >= 8) message = "Hebat! Pengetahuan Sains kamu sangat baik!";
 
-  <button id="restart" onclick="restartGame()">Main semula ↻</button>`;
+ else if(score >= 5) message = "Bagus! Teruskan belajar!";
+
+ result.innerHTML =
+
+ "<h2>🏆 Tahniah!</h2>" +
+
+ "<p>Permainan telah tamat.</p>" +
+
+ "<h1>" + score + " / 10</h1>" +
+
+ "<p>" + message + "</p>" +
+
+ "<button class='action' onclick='restartGame()'>Main semula ↻</button>";
 
 }
 
 function restartGame(){
 
- current=0;score=0;
+ current = 0;
 
- document.getElementById("game").hidden=false;
+ score = 0;
 
- document.getElementById("result").hidden=true;
+ document.getElementById("game").hidden = false;
+
+ document.getElementById("result").hidden = true;
 
  showQuestion();
 

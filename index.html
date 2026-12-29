@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>BijakKids | Cabaran Matematik</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--sky:#dbeafe;--ink:#172033;--muted:#64748b;--paper:#f8fafc;--line:#dbe3ef;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(145deg,#eaf2ff,#f8fafc 55%,#fef3c7);color:var(--ink);min-height:100vh}
+header{background:var(--navy);color:white;padding:20px 16px 28px} .wrap{max-width:760px;margin:auto} .brand{font-size:13px;letter-spacing:2px;font-weight:800;color:#bfdbfe}.hero{font-size:clamp(25px,6vw,36px);font-weight:850;margin:8px 0 4px}.sub{color:#dbeafe;font-size:14px}
+main{padding:18px 14px 40px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-39px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:12px 8px;text-align:center;box-shadow:0 5px 15px #17255412}.stat b{display:block;font-size:20px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted)}
+.card{background:white;border:1px solid var(--line);border-radius:20px;padding:19px;margin-top:16px;box-shadow:0 8px 24px #1725540c}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{background:#eff6ff;color:#1d4ed8;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:750}.progress{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:13px 0 20px}.bar{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#38bdf8);transition:width .25s}
+.topic{color:var(--muted);font-weight:700;font-size:13px;text-align:center}.question{font-size:clamp(23px,5vw,31px);font-weight:850;text-align:center;margin:12px 0 20px;line-height:1.35}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 8px;font-size:18px;font-weight:800;color:var(--ink);min-height:58px}.answer:focus-visible,.btn:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}.answer.selected{border-color:var(--blue);background:#eff6ff;color:#1d4ed8}.answer.correct{border-color:#22c55e;background:#f0fdf4}.answer.wrong{border-color:#ef4444;background:#fef2f2}
+.feedback{min-height:44px;margin:14px 0 4px;text-align:center;font-weight:700;font-size:14px}.feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}.actions{display:flex;gap:9px}.btn{border:0;border-radius:13px;padding:13px 15px;font-size:15px;font-weight:800;cursor:pointer}.primary{background:var(--blue);color:white;flex:1}.secondary{background:#eff6ff;color:#1d4ed8}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:11px;color:#854d0e;font-size:13px;margin-top:12px;display:none}
+.note{text-align:center;color:var(--muted);font-size:12px;margin:15px 0}.result{display:none;text-align:center}.result .emoji{font-size:52px}.result h2{margin:6px 0}.result p{color:var(--muted)}.footer{text-align:center;color:#64748b;font-size:12px;padding:10px}
+@media(min-width:600px){main{padding-top:22px}.card{padding:25px}.answer{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">🌟 BIJAKKIDS</div><div class="hero">Cabaran Matematik</div><div class="sub">Belajar sambil bermain • Tahun 4, 5 &amp; 6</div></div></header>
+<main class="wrap">
+ <section class="stats" aria-label="Statistik permainan">
+  <div class="stat"><b id="score">0</b><span>MATA</span></div>
+  <div class="stat"><b id="number">1/10</b><span>SOALAN</span></div>
+  <div class="stat"><b id="streak">⭐ 0</b><span>BETUL BERTURUT</span></div>
+ </section>
+ <section class="card" id="game">
+  <div class="row"><span class="pill" id="year">TAHUN 4</span><span class="pill" id="topicTag">OPERASI ASAS</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="topic" id="topic">Tambah dan tolak</div>
+  <div class="question" id="question">Berapakah 2,450 + 1,350?</div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback" aria-live="polite">Pilih satu jawapan yang betul.</div>
+  <div class="actions"><button class="btn secondary" id="hintBtn">💡 Petunjuk</button><button class="btn primary" id="checkBtn" disabled>Semak jawapan</button></div>
+  <div class="hint" id="hint"></div>
+ </section>
+ <section class="card result" id="result">
+  <div class="emoji" id="medal">🏆</div><h2>Syabas, hebat!</h2>
+  <div style="font-size:26px;font-weight:900;color:#1d4ed8" id="finalScore">0/100 mata</div>
+  <p id="summary"></p>
+  <button class="btn primary" id="again">Main sekali lagi</button>
+ </section>
+ <div class="note">10 soalan • 10 mata bagi setiap jawapan betul • Cuba yang terbaik!</div>
+ <div class="footer">BijakKids • Versi percubaan 1.0</div>
+</main>
+<script>
+const bank=[
+ {year:4,tag:"OPERASI ASAS",topic:"Tambah nombor",q:"2,450 + 1,350 = ?",a:"3,800",opts:["3,700","3,800","3,900","4,000"],hint:"Tambah nilai tempat yang sama: 2,450 + 1,350."},
+ {year:4,tag:"PENDARABAN",topic:"Darab nombor",q:"125 × 8 = ?",a:"1,000",opts:["900","950","1,000","1,050"],hint:"125 × 4 = 500. Gandakan jawapan itu."},
+ {year:5,tag:"PEMBAHAGIAN",topic:"Bahagi nombor",q:"1,440 ÷ 12 = ?",a:"120",opts:["110","115","120","130"],hint:"12 × 12 = 144. Jadi 12 × 120 = 1,440."},
+ {year:5,tag:"PECAHAN",topic:"Tambah pecahan",q:"½ + ¼ = ?",a:"¾",opts:["¼","½","¾","1"],hint:"Tukar ½ kepada 2/4, kemudian tambah 1/4."},
+ {year:5,tag:"PERPULUHAN",topic:"Tambah perpuluhan",q:"3.75 + 2.50 = ?",a:"6.25",opts:["5.25","6.00","6.25","6.50"],hint:"Susun titik perpuluhan sebaris sebelum tambah."},
+ {year:6,tag:"PERATUS",topic:"Cari peratus",q:"25% daripada 200 ialah ...",a:"50",opts:["25","40","50","75"],hint:"25% bermaksud satu perempat. Bahagikan 200 dengan 4."},
+ {year:4,tag:"BENTUK & RUANG",topic:"Luas segi empat tepat",q:"Panjang 8 cm dan lebar 5 cm. Berapakah luas?",a:"40 cm²",opts:["13 cm²","26 cm²","35 cm²","40 cm²"],hint:"Luas = panjang × lebar."},
+ {year:5,tag:"BENTUK & RUANG",topic:"Perimeter",q:"Sisi segi empat sama ialah 7 cm. Berapakah perimeter?",a:"28 cm",opts:["14 cm","21 cm","28 cm","49 cm"],hint:"Perimeter segi empat sama = 4 × panjang sisi."},
+ {year:4,tag:"MASA",topic:"Penukaran masa",q:"2 jam 30 minit bersamaan berapa minit?",a:"150 minit",opts:["120 minit","130 minit","150 minit","180 minit"],hint:"2 jam = 120 minit. Tambah 30 minit."},
+ {year:6,tag:"PECAHAN",topic:"Pecahan daripada kuantiti",q:"⅗ daripada 100 ialah ...",a:"60",opts:["20","30","50","60"],hint:"Cari 1/5 dahulu: 100 ÷ 5. Kemudian darab 3."},
+ {year:4,tag:"OPERASI ASAS",topic:"Tolak nombor",q:"5,000 − 2,765 = ?",a:"2,235",opts:["2,135","2,235","2,335","2,435"],hint:"Susun nombor mengikut nilai tempat."},
+ {year:6,tag:"PERATUS",topic:"Diskaun",q:"Harga beg RM80. Diskaun 10%. Berapakah harga selepas diskaun?",a:"RM72",opts:["RM70","RM72","RM74","RM78"],hint:"10% daripada RM80 ialah RM8. Tolak RM8 daripada RM80."},
+ {year:5,tag:"PERPULUHAN",topic:"Darab perpuluhan",q:"0.6 × 10 = ?",a:"6",opts:["0.06","0.6","6","60"],hint:"Darab 10 mengalihkan titik perpuluhan satu tempat ke kanan."},
+ {year:6,tag:"GEOMETRI",topic:"Sudut",q:"Berapakah jumlah sudut dalam sebuah segi tiga?",a:"180°",opts:["90°","180°","270°","360°"],hint:"Jumlah sudut pedalaman segi tiga sentiasa 180 darjah."},
+ {year:5,tag:"PECAHAN",topic:"Pecahan setara",q:"Pecahan yang setara dengan 2/3 ialah ...",a:"4/6",opts:["3/4","4/6","2/6","5/6"],hint:"Darab pengangka dan penyebut dengan nombor yang sama."}
+];
+let questions=[],index=0,score=0,streak=0,chosen=null,locked=false,hintUsed=false;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function render(){
+ const q=questions[index];chosen=null;locked=false;hintUsed=false;
+ $("year").textContent="TAHUN "+q.year;$("topicTag").textContent=q.tag;$("topic").textContent=q.topic;
+ $("question").textContent=q.q;$("number").textContent=(index+1)+"/10";
+ $("bar").style.width=((index)/10*100)+"%";$("feedback").textContent="Pilih satu jawapan yang betul.";$("feedback").className="feedback";
+ $("hint").style.display="none";$("hint").textContent="";
+ $("checkBtn").disabled=true;$("checkBtn").textContent="Semak jawapan";
+ $("answers").innerHTML="";
+ shuffle(q.opts).forEach(opt=>{const b=document.createElement("button");b.className="answer";b.textContent=opt;b.type="button";b.onclick=()=>{if(locked)return;chosen=opt;document.querySelectorAll(".answer").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("checkBtn").disabled=false};$("answers").appendChild(b)});
+ $("score").textContent=score;$("streak").textContent="⭐ "+streak;
+}
+$("hintBtn").onclick=()=>{if(locked||hintUsed)return;hintUsed=true;$("hint").textContent="Petunjuk: "+questions[index].hint;$("hint").style.display="block"};
+function checkAnswer(){
+ if(locked||chosen===null)return;
+ locked=true;
+ const q=questions[index],correct=chosen===q.a;
+ if(correct){
+   score+=hintUsed?5:10;streak++;
+   $("feedback").textContent=hintUsed?"Betul! +5 mata (petunjuk digunakan).":"Tepat sekali! +10 mata. Hebat!";
+   $("feedback").className="feedback good";
+ }else{
+   streak=0;
+   $("feedback").textContent="Belum tepat. Jawapan: "+q.a+". Teruskan berusaha!";
+   $("feedback").className="feedback bad";
+ }
+ document.querySelectorAll(".answer").forEach(b=>{
+   b.disabled=true;
+   if(b.textContent===q.a)b.classList.add("correct");
+   else if(b.textContent===chosen&&!correct)b.classList.add("wrong");
+ });
+ $("score").textContent=score;
+ $("streak").textContent="⭐ "+streak;
+ $("bar").style.width=((index+1)/10*100)+"%";
+ $("checkBtn").textContent=index===9?"Lihat keputusan":"Soalan seterusnya";
+ $("checkBtn").onclick=()=>{
+   if(index<9){index++;$("checkBtn").onclick=checkAnswer;render();}
+   else finish();
+ };
+}
+function finish(){
+ $("game").style.display="none";$("result").style.display="block";$("finalScore").textContent=score+"/100 mata";
+ $("medal").textContent=score>=90?"🏆":score>=70?"🥇":score>=50?"🌟":"💪";
+ $("summary").textContent=score>=90?"Cemerlang! Anda memang juara Matematik.":score>=70?"Sangat bagus! Teruskan latihan.":score>=50?"Bagus! Teruskan berlatih untuk lebih mahir.":"Jangan putus asa. Cuba lagi dan belajar sedikit demi sedikit.";
+}
+function start(){questions=shuffle(bank).slice(0,10);index=0;score=0;streak=0;$("game").style.display="block";$("result").style.display="none";$("checkBtn").onclick=checkAnswer;render()}
+$("again").onclick=start;start();
+</script>
+</body></html>
